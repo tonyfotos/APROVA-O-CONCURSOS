@@ -1,0 +1,185 @@
+import os
+
+# Estrutura de pastas
+estrutura = [
+    "aprovacao-caveira/public",
+    "aprovacao-caveira/src/assets",
+    "aprovacao-caveira/src/components",
+    "aprovacao-caveira/src/data/materias/linguaportuguesa",
+    "aprovacao-caveira/src/data/materias/direitoPenal",
+    "aprovacao-caveira/src/data/materias/raciocinioLogico"
+]
+
+# Arquivos principais
+arquivos = {
+    "aprovacao-caveira/package.json": """{
+  "name": "aprovacao-caveira",
+  "version": "1.0.0",
+  "private": true,
+  "dependencies": {
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "react-scripts": "5.0.1",
+    "tailwindcss": "^3.3.0"
+  },
+  "scripts": {
+    "start": "react-scripts start",
+    "build": "react-scripts build"
+  }
+}""",
+
+    "aprovacao-caveira/tailwind.config.js": """module.exports = {
+  content: ["./src/**/*.{js,jsx,ts,tsx}"],
+  theme: {
+    extend: {
+      colors: {
+        neonBlue: "#00f0ff",
+        neonPink: "#ff00ff",
+        darkBg: "#0f0f1a"
+      },
+      fontFamily: {
+        futuristic: ["Orbitron", "sans-serif"]
+      }
+    },
+  },
+  plugins: [],
+};""",
+
+    "aprovacao-caveira/src/index.js": """import React from 'react';
+import ReactDOM from 'react-dom/client';
+import './index.css';
+import App from './App';
+
+const root = ReactDOM.createRoot(document.getElementById('root'));
+root.render(
+  <React.StrictMode>
+    <App />
+  </React.StrictMode>
+);""",
+
+    "aprovacao-caveira/src/index.css": """@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+  background-color: #0f0f1a;
+  margin: 0;
+  font-family: 'Orbitron', sans-serif;
+}""",
+
+    "aprovacao-caveira/src/App.js": """import React from "react";
+import Navbar from "./components/Navbar";
+import Home from "./components/Home";
+import Questoes from "./components/Questoes";
+import Simulados from "./components/Simulados";
+import Cronograma from "./components/Cronograma";
+import Biblioteca from "./components/Biblioteca";
+
+function App() {
+  const [page, setPage] = React.useState("home");
+
+  return (
+    <div
+      className="min-h-screen text-white font-futuristic bg-cover bg-center"
+      style={{
+        backgroundImage: "url('/assets/pcba_operacional.jpg')",
+        backgroundRepeat: "no-repeat",
+        backgroundSize: "cover",
+        backgroundPosition: "center",
+        backgroundAttachment: "fixed",
+      }}
+    >
+      <div className="bg-black bg-opacity-70 min-h-screen">
+        <Navbar setPage={setPage} />
+        <div className="p-4">
+          {page === "home" && <Home />}
+          {page === "questoes" && <Questoes />}
+          {page === "simulados" && <Simulados />}
+          {page === "cronograma" && <Cronograma />}
+          {page === "biblioteca" && <Biblioteca />}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default App;"""
+}
+
+# Componentes básicos
+componentes = {
+    "Navbar.js": """import React from "react";
+
+function Navbar({ setPage }) {
+  return (
+    <nav className="flex justify-around bg-darkBg p-4 shadow-lg">
+      <button onClick={() => setPage("home")} className="text-neonBlue">🏠 Home</button>
+      <button onClick={() => setPage("questoes")} className="text-neonPink">📖 Questões</button>
+      <button onClick={() => setPage("simulados")} className="text-neonBlue">🎯 Simulados</button>
+      <button onClick={() => setPage("cronograma")} className="text-neonPink">📅 Cronograma</button>
+      <button onClick={() => setPage("biblioteca")} className="text-neonBlue">📚 Biblioteca</button>
+    </nav>
+  );
+}
+
+export default Navbar;""",
+
+    "Home.js": """import React from "react";
+
+function Home() {
+  return (
+    <div className="text-center mt-20">
+      <h1 className="text-5xl text-neonBlue mb-4">Aprovação Caveira 💀</h1>
+      <p className="text-neonPink text-xl">
+        Rumo à aprovação na Polícia Civil com estratégia e precisão.
+      </p>
+    </div>
+  );
+}
+
+export default Home;""",
+
+    "Questoes.js": """import React, { useState } from "react";
+import questoes from "../data/materias/linguaportuguesa/questoes.json";
+
+function Questoes() {
+  const [index, setIndex] = useState(0);
+  const [resposta, setResposta] = useState(null);
+
+  const q = questoes[index];
+
+  return (
+    <div className="p-6 bg-darkBg rounded-xl shadow-lg">
+      <h2 className="text-2xl text-neonBlue mb-4">Questão {index + 1}</h2>
+      <p className="mb-4">{q.pergunta}</p>
+      <ul>
+        {q.opcoes.map((opcao, i) => (
+          <li key={i}>
+            <button
+              onClick={() => setResposta(i)}
+              className="block w-full text-left p-2 mb-2 rounded-lg bg-gray-800 hover:bg-gray-700"
+            >
+              {opcao}
+            </button>
+          </li>
+        ))}
+      </ul>
+      {resposta !== null && (
+        <p className="mt-4 text-sm">
+          {resposta === q.resposta
+            ? "✅ Correto! " + q.explicacao
+            : "❌ Errado. " + q.explicacao}
+        </p>
+      )}
+    </div>
+  );
+}
+
+export default Questoes;""",
+
+    "Simulados.js": """import React from "react";
+
+function Simulados() {
+  return (
+    <div className="p-6 bg-darkBg rounded-xl shadow-lg">
+      <h2 className="text-2xl text-neonPink mb-4">Simulados 🎯</h2>
